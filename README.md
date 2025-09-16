@@ -13,7 +13,7 @@ Um sistema CRUD completo desenvolvido em Python com Flask para gerenciamento efi
 ### Frontend
 - **HTML5** - Estrutura semântica
 - **CSS3** - Estilos modernos e responsivos
-- **JavaScript** - Interatividade e animações
+- **Jinja2** - Template engine do Flask (processado no servidor)
 
 ### Ferramentas
 - **Git** - Controle de versão
