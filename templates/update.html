@@ -4,38 +4,538 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Tarefa</title>
+    <title>Editar Tarefa • Sistema Tech</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efeito de partículas no background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .edit-container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efeito de brilho no container */
+        .edit-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: rotate(45deg) translateX(-100%);
+            }
+
+            100% {
+                transform: rotate(45deg) translateX(100%);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .tech-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+            display: block;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(5deg);
+            }
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .preview-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .preview-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        #taskPreview {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            font-weight: 500;
+            line-height: 1.4;
+            min-height: 1.5em;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .input-container {
+            position: relative;
         }
 
         input[type="text"] {
-            padding: 10px;
             width: 100%;
-            margin-bottom: 10px;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
-        button {
-            padding: 10px 15px;
-            margin: 5px;
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow:
+                0 4px 20px rgba(102, 126, 234, 0.2),
+                0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .char-counter.warning {
+            color: #e74c3c;
+            font-weight: 700;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
             cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #00b4d8, #0096c7);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        /* Animações de entrada */
+        .edit-container {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .edit-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .tech-icon {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .edit-container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            input[type="text"] {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Área de notificações */
+        #notificationArea {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
         }
     </style>
 </head>
 
 <body>
-    <h1>Editar Tarefa</h1>
-    <form action="{{ url_for('update_task', id=task.id) }}" method="POST">
-        <input type="text" name="description" value="{{ task.description }}" required>
-        <button type="submit" style="background: #28a745;">Salvar</button>
-        <a href="{{ url_for('index') }}">
-            <button type="button" style="background: #6c757d;">Cancelar</button>
-        </a>
-    </form>
+    <!-- Área de Notificações -->
+    <div id="notificationArea"></div>
+
+    <div class="edit-container">
+        <div class="header">
+            <div class="tech-icon">✏️</div>
+            <h1>Editar Tarefa</h1>
+            <div class="subtitle">Atualize os detalhes da sua tarefa</div>
+        </div>
+
+        <!-- Preview da Tarefa -->
+        <div class="preview-section">
+            <span class="preview-label">VISUALIZAÇÃO EM TEMPO REAL:</span>
+            <div id="taskPreview">{{ task.description }}</div>
+        </div>
+
+        <form action="{{ url_for('update_task', id=task.id) }}" method="POST" id="editForm">
+            <div class="form-group">
+                <div class="input-container">
+                    <input type="text" name="description" id="taskInput" value="{{ task.description }}" maxlength="100"
+                        placeholder="Digite a nova descrição da tarefa..." required>
+                </div>
+                <div class="char-counter">
+                    <span id="charCount">100</span> caracteres restantes
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-save" id="saveBtn">
+                    💾 Salvar Alterações
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-cancel" onclick="return confirmCancel()">
+                    ❌ Cancelar
+                </a>
+            </div>
+        </form>
+
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>Editando tarefa criada em {{ task.get_formatted_date() }}</span>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const taskInput = document.getElementById('taskInput');
+        const charCount = document.getElementById('charCount');
+        const taskPreview = document.getElementById('taskPreview');
+        const originalText = "{{ task.description }}";
+
+        // Contador de caracteres e preview em tempo real
+        taskInput.addEventListener('input', function () {
+            const remaining = 100 - this.value.length;
+            charCount.textContent = remaining;
+
+            // Atualizar preview
+            taskPreview.textContent = this.value || 'Digite algo para ver a prévia...';
+
+            // Feedback visual do contador
+            if (remaining < 10) {
+                charCount.classList.add('warning');
+            } else {
+                charCount.classList.remove('warning');
+            }
+
+            // Destacar se houve alteração
+            if (this.value !== originalText) {
+                taskPreview.style.color = '#e74c3c';
+                taskPreview.style.fontWeight = '600';
+            } else {
+                taskPreview.style.color = '#2c3e50';
+                taskPreview.style.fontWeight = '500';
+            }
+        });
+
+        // Confirmação de cancelamento
+        function confirmCancel() {
+            const currentText = taskInput.value;
+            if (currentText !== originalText) {
+                return confirm('Tem certeza? Todas as alterações não salvas serão perdidas.');
+            }
+            return true;
+        }
+
+        // Loading state no formulário
+        document.getElementById('editForm').addEventListener('submit', function (e) {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '⏳ Salvando...';
+            saveBtn.style.opacity = '0.8';
+        });
+
+        // Sistema de Notificações
+        function showNotification(message, type = 'success') {
+            const notificationArea = document.getElementById('notificationArea');
+            const notification = document.createElement('div');
+
+            notification.style.cssText = `
+                position: relative;
+                background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : type === 'warning' ? '#f39c12' : '#3498db'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                margin-bottom: 0.5rem;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+                animation: slideIn 0.4s ease-out;
+                min-width: 300px;
+                font-weight: 500;
+                border-left: 4px solid ${type === 'success' ? '#219653' : type === 'error' ? '#c0392b' : type === 'warning' ? '#e67e22' : '#2980b9'};
+            `;
+
+            notification.innerHTML = `
+                ${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'} 
+                ${message}
+            `;
+
+            notificationArea.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // CSS para animações das notificações
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { 
+                    transform: translateX(100%) translateY(-20px); 
+                    opacity: 0; 
+                }
+                to { 
+                    transform: translateX(0) translateY(0); 
+                    opacity: 1; 
+                }
+            }
+            
+            @keyframes slideOut {
+                from { 
+                    transform: translateX(0) translateY(0); 
+                    opacity: 1; 
+                }
+                to { 
+                    transform: translateX(100%) translateY(-20px); 
+                    opacity: 0; 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Processar mensagens flash do Flask
+        {% with messages = get_flashed_messages(with_categories = true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        showNotification("{{ message }}", "{{ category }}");
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        // Focar no input automaticamente
+        document.addEventListener('DOMContentLoaded', function () {
+            taskInput.focus();
+            taskInput.select();
+        });
+    </script>
 </body>
 
 </html>
