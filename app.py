@@ -1,8 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timezone, timedelta
-import pytz  
-
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root@127.0.0.1/crud'
@@ -10,12 +8,15 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.secret_key = 'sua_chave_secreta_aqui'
 db = SQLAlchemy(app)
 
-
-BRASIL_TIMEZONE = pytz.timezone('America/Sao_Paulo')
-
+# Fuso horário de Brasília (UTC-3)
 def get_brasilia_time():
     """Retorna a data/hora atual no fuso de Brasília"""
-    return datetime.now(BRASIL_TIMEZONE)
+    # Obtém o UTC atual com timezone
+    utc_now = datetime.now(timezone.utc)
+    # Converte para Brasília (UTC-3)
+    brasilia_offset = timedelta(hours=-3)
+    brasilia_time = utc_now.astimezone(timezone(brasilia_offset))
+    return brasilia_time
 
 class Tasks(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -29,14 +30,14 @@ class Tasks(db.Model):
     def get_formatted_date(self):
         """Retorna a data formatada no padrão brasileiro"""
         if self.date_created:
-            
+            # Se a data não tem timezone, assume que é local e formata diretamente
             if self.date_created.tzinfo is None:
-                
-                brasilia_time = self.date_created.replace(tzinfo=timezone.utc).astimezone(BRASIL_TIMEZONE)
+                return self.date_created.strftime('%d/%m/%Y às %H:%M')
             else:
-                brasilia_time = self.date_created.astimezone(BRASIL_TIMEZONE)
-            
-            return brasilia_time.strftime('%d/%m/%Y às %H:%M')
+                # Se tem timezone, converte para Brasília
+                brasilia_offset = timedelta(hours=-3)
+                brasilia_time = self.date_created.astimezone(timezone(brasilia_offset))
+                return brasilia_time.strftime('%d/%m/%Y às %H:%M')
         return "Data não disponível"
 
 @app.route('/', methods=['GET', 'POST'])
