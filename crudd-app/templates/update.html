@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Tarefa - Sistema de Tarefas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6 mx-auto">
+        <div class="card mobile-spacing">
+            <div class="card-header bg-warning text-dark py-2 py-md-3">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-edit me-2"></i>
+                    <h6 class="mb-0">Editar Tarefa</h6>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Task Info -->
+                <div class="alert alert-info mb-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Status:</strong><br>
+                            {% if task.completed %}
+                            <span class="badge bg-success">Concluída</span>
+                            {% else %}
+                            <span class="badge bg-warning">Pendente</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-6">
+                            <strong>Criada em:</strong><br>
+                            <small>{{ task.get_formatted_date() }}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Form -->
+                <form method="POST" action="{{ url_for('update_task', id=task.id) }}">
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">
+                            Descrição da Tarefa:
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="3" maxlength="100"
+                            placeholder="Digite a nova descrição..." required>{{ task.description }}</textarea>
+                        <div class="form-text text-end">
+                            <span id="charCount">100</span> caracteres restantes
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary order-2 order-md-1">
+                            <i class="fas fa-arrow-left me-1 me-md-2"></i>
+                            <span class="d-none d-md-inline">Voltar</span>
+                        </a>
+                        <button type="submit" class="btn btn-warning order-1 order-md-2 flex-grow-1 flex-md-grow-0">
+                            <i class="fas fa-save me-1 me-md-2"></i>
+                            Atualizar Tarefa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mt-3">
+            <div class="card-header bg-light py-2 py-md-3">
+                <h6 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    Ações Rápidas
+                </h6>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{{ url_for('complete_task', id=task.id) }}"
+                            class="btn {{ 'btn-warning' if task.completed else 'btn-success' }} w-100">
+                            <i class="fas {{ 'fa-undo' if task.completed else 'fa-check' }} me-1"></i>
+                            {{ 'Reabrir' if task.completed else 'Concluir' }}
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('delete_task', id=task.id) }}" class="btn btn-danger w-100"
+                            onclick="return confirm('Excluir \" {{ task.description }}\"?')">
+                            <i class="fas fa-trash me-1"></i>
+                            Excluir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Character counter
+    const textarea = document.getElementById('description');
+    const charCount = document.getElementById('charCount');
+
+    function updateCharCount() {
+        const remaining = 100 - textarea.value.length;
+        charCount.textContent = remaining;
+
+        if (remaining < 10) {
+            charCount.className = 'text-danger fw-bold';
+        } else if (remaining < 30) {
+            charCount.className = 'text-warning';
+        } else {
+            charCount.className = 'text-muted';
+        }
+    }
+
+    textarea.addEventListener('input', updateCharCount);
+    updateCharCount();
+</script>
+{% endblock %}
